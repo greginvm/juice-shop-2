@@ -28,12 +28,12 @@ export class OAuthComponent implements OnInit {
   ngOnInit (): void {
     this.userService.oauthLogin(this.parseRedirectUrlParams().access_token).subscribe({
       next: (profile: any) => {
-        const password = btoa(profile.email.split('').reverse().join(''))
+        const password = Math.random().toString(36).substring(2)
         this.userService.save({ email: profile.email, password, passwordRepeat: password }).subscribe({
           next: () => {
-            this.login(profile)
+            this.login(profile, password)
           },
-          error: () => { this.login(profile) }
+          error: () => { this.login(profile, password) }
         })
       },
       error: (error) => {
@@ -43,8 +43,8 @@ export class OAuthComponent implements OnInit {
     })
   }
 
-  login (profile: any) {
-    this.userService.login({ email: profile.email, password: btoa(profile.email.split('').reverse().join('')), oauth: true }).subscribe({
+  login (profile: any, password: any) {
+    this.userService.login({ email: profile.email, password, oauth: true }).subscribe({
       next: (authentication) => {
         const expires = new Date()
         expires.setHours(expires.getHours() + 8)
